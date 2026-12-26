@@ -7,12 +7,14 @@ A Google script lists every folder link. drive-sync.bat puts those links on the 
 - A free Google account has 15 GB. If your files are bigger, use more free accounts (for example one account for Aerospace to Geomatic, another for the rest). The site does not care which account a link comes from.
 - Use personal Gmail accounts. School accounts may block "Anyone with the link".
 
-## Step A: arrange (on your laptop, one programme at a time)
-1. Copy hub-arrange.mjs and arrange-for-drive.bat into C:\Users\thoma\toa-slim.
-2. Drag ONE programme folder (for example AEROSPACE from CoE RESOURCES) onto arrange-for-drive.bat.
-3. Read the preview. Look at STILL NOT SURE and the "WHY" part. Type YES.
-   Result: C:\Users\thoma\UPLOAD-DRIVE\Aerospace\Year 2\Semester 1\AERO 261 Dynamics\Notes ...
+## Step A: sort a whole programme (on your laptop, one programme at a time)
+1. Copy hub-programme.mjs, hub-arrange.mjs and arrange-programme.bat into C:\Users\thoma\toa-hub-new.
+2. Drag ONE programme folder (for example TELECOMMUNICATION) onto arrange-programme.bat.
+3. Type the number of the programme from the list (it guesses it from the folder name; press Enter to accept). Read the check it shows, then type YES.
+   Result: C:\Users\thoma\UPLOAD-DRIVE\Telecommunication\Year 2\Semester 1\EE 251 Circuit Theory\Notes\Lecture Notes ... , Past Questions, Solutions, Videos
    Files it could not place are in C:\Users\thoma\UPLOAD-DRIVE-CHECK (not uploaded).
+4. If it found YouTube links, double-click videos-sync.bat later to put them on the site.
+(Only have ONE course folder? Use arrange-course.bat instead: see COURSE-TOOL.md.)
 
 ## Step B: upload to Google Drive
 1. Sign in to drive.google.com with the account you chose.

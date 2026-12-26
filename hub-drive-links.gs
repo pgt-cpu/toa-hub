@@ -66,7 +66,7 @@ function makeLinks() {
         while (kinds.hasNext()) {
           const k = kinds.next(), kName = k.getName();
           if (KINDS.indexOf(kName) < 0) continue;
-          if (!k.getFiles().hasNext()) continue;
+          if (!hasRealFiles(k, kName)) continue;
           lines.push([isFY ? 'FIRST YEAR' : pName, u.year, sm[1], cName, kName, k.getUrl()].map(q).join(','));
           added++;
         }
@@ -81,6 +81,16 @@ function makeLinks() {
   const rows = lines.filter(function (l) { return l.indexOf('"#done"') !== 0 && l.indexOf('#done') !== 0; }).length - 1;
   Logger.log(stopped ? 'STOPPED: run it again (it carries on where it stopped). Folder links found so far: ' + rows
                      : 'DONE. Folder links found: ' + rows + '. Open Drive > ' + ROOT_FOLDER_NAME + ' > drive-links.csv and download it.');
+}
+// a folder counts when it holds real files or sub-folders (a Videos folder with only links.txt does not count: those videos are YouTube cards on the site)
+function hasRealFiles(folder, kind) {
+  const it = folder.getFiles();
+  while (it.hasNext()) {
+    const f = it.next();
+    if (kind === 'Videos' && f.getName().toLowerCase() === 'links.txt') continue;
+    return true;
+  }
+  return folder.getFolders().hasNext();
 }
 function q(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }
 function parseLine(l) {

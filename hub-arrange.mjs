@@ -17,8 +17,9 @@
 //                                   Only folders YOU named "First Year" / "Common" go to the First-year past questions section)
 // Can be run again and again: files already copied are skipped.
 import fs from "node:fs";import path from "node:path";import os from "node:os";import crypto from "node:crypto";
-const A=process.argv.slice(2),SRC=A.find((a,i)=>!a.startsWith("--")&&A[i-1]!=="--out"&&A[i-1]!=="--max-mb"),GO=A.includes("--go"),COMMON1=A.includes("--common-year1"),FORDRIVE=A.includes("--for-drive"),NAMESONLY=A.includes("--names-only");
+const A=process.argv.slice(2),SRC=A.find((a,i)=>!a.startsWith("--")&&!["--out","--max-mb","--programme","--catalog"].includes(A[i-1])),GO=A.includes("--go"),COMMON1=A.includes("--common-year1"),FORDRIVE=A.includes("--for-drive"),NAMESONLY=A.includes("--names-only");
 const arg=(n,d)=>{const i=A.indexOf(n);return i>=0&&A[i+1]?A[i+1]:d};
+const PROGARG=arg("--programme",""),CATFILE=arg("--catalog","hub-courses.json"),FLATNOTES=A.includes("--flat-notes"),FYFORCED=PROGARG==="FIRST YEAR";
 const OUT=arg("--out",path.join(os.homedir(),"UPLOAD")),CHECK=OUT.replace(/[\\/]+$/,"")+"-CHECK",MAXMB=FORDRIVE?1e9:+arg("--max-mb",20),MB=1048576;
 const die=m=>{console.error("\nStopped: "+m+"\n");process.exit(1)};
 if(!SRC||!fs.existsSync(SRC))die('give the folder to arrange, e.g.  node hub-arrange.mjs "C:\\Users\\me\\Documents\\CoE RESOURCES"');
@@ -59,7 +60,7 @@ function clean(s){return s.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").repl
 function cleanFile(f){const ext=path.extname(f).toLowerCase().replace(/[^a-z0-9.]/g,"");let b=clean(f.slice(0,f.length-path.extname(f).length)).replace(/[. ]+$/,"").replace(/^[-. ]+/,"");if(b.length>100)b=b.slice(0,100).trim();return(b||"file")+ext}
 function prettyCourse(s){let t=clean(s).replace(/[-.]+/g," ").replace(/\s+/g," ").trim();const m=CODE.exec(t);let code="",num="";if(m){code=(m[1]+" "+m[2]).toUpperCase();num=m[2];t=t.replace(m[0]," ").replace(/\s+/g," ").trim()}
  t=t.replace(/^[-&,() ]+|[-&,() ]+$/g,"").replace(/\b(sem(ester)? ?[12]|year ?[1-4]|level ?[1-4]00)\b/ig,"").replace(/\s+/g," ").trim();
- if(t&&!/^[A-Z]{2,6}$/.test(t)&&(t===t.toUpperCase()||t===t.toLowerCase()))t=t.toLowerCase().split(" ").map(w=>/^(i|ii|iii|iv|v|vi)$/.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1)).join(" ");
+ if(t&&!/^[A-Z]{2,6}$/.test(t)&&(t===t.toUpperCase()||t===t.toLowerCase()))t=t.toLowerCase().split(" ").map((w,i)=>/^(i|ii|iii|iv|v|vi)$/.test(w)?w.toUpperCase():(i>0&&/^(and|of|the|to|in|for|with|on|at|by|a|an)$/.test(w))?w:w[0].toUpperCase()+w.slice(1)).join(" ");
  if(t.length>60)t=t.slice(0,60).trim();
  return{name:(code+(code&&t?" ":"")+t).trim(),code,num,title:t}}
 function junk(segs){const dirs=segs.slice(0,-1),f=segs[segs.length-1],low=f.toLowerCase();
@@ -73,18 +74,22 @@ const csv=(rows,cols)=>"\ufeff"+cols.join(",")+"\n"+rows.map(r=>cols.map(c=>'"'+
 const STOP=new Set(["and","the","for","with","of","to","in","on","engineering","introduction","intro","notes","note","past","questions","question","exam","exams","paper","papers","solutions","slides","lecture","lectures","assignment","assignments","quiz","video","videos","pdf","new","folder","copy"]);
 const toks=s=>clean(s).toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>=3&&!STOP.has(w)&&!/^\d+$/.test(w));
 // ---------- PASS 1: read every file's folders
-const srcProg=progOf(path.basename(path.resolve(SRC)));
+const srcProg=FYFORCED?"":(PROGARG||progOf(path.basename(path.resolve(SRC))));
+if(PROGARG&&!FYFORCED&&!/^(Aerospace|Agricultural|Automobile|Biomedical|Chemical|Civil|Computer|Electrical & Electronic|Geological|Geomatic|Industrial|Marine|Materials|Mechanical|Metallurgical|Petrochemical|Petroleum|Telecommunication)$/.test(PROGARG))die("unknown programme name: "+PROGARG);
 const E=[],review=[],leftOut=[];let junked=0,seen=0;
+const YTRX=/https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?[^\s"'<>]*v=[\w-]{11}[^\s"'<>]*|shorts\/[\w-]{11}|playlist\?list=[\w-]+)|youtu\.be\/[\w-]{11}[^\s"'<>]*)/ig;
+function ytItems(t){const out=[];String(t).split(/\r?\n/).forEach(line=>{const m=line.match(YTRX);if(!m)return;let title=line.replace(/^\s*URL\s*=\s*/i,"").replace(YTRX," ").replace(/[|:\-\u2013\u2014>*#\[\]()]+/g," ").replace(/\s+/g," ").trim();if(/^(url|link|video|youtube)$/i.test(title))title="";m.forEach(l=>out.push({title:m.length===1?clean(title):"",link:l}))});return out}
 function walk(d,cb){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p,cb);else if(e.isFile())cb(p)}}
 walk(SRC,full=>{seen++;
  const rel=path.relative(SRC,full).split(path.sep).join("/"),segs=rel.split("/"),fname=segs[segs.length-1],dirs=segs.slice(0,-1),size=fs.statSync(full).size;
  if(junk(segs)){junked++;return}
- const isLinks=/^links?\.txt$/i.test(fname);
+ let isLinks=/^links?\.txt$/i.test(fname),linkItems=null,extraLinks=null;
+ if(/\.(txt|url|md|csv)$/i.test(fname)&&size<300000){try{const t=fs.readFileSync(full,"utf8"),its=ytItems(t);if(its.length){const rest=t.replace(YTRX,"").replace(/\s+/g," ").trim();if(isLinks||/\.url$/i.test(fname)||rest.length<400||/link|video|youtube|playlist/i.test(fname)){isLinks=true;linkItems=its}else extraLinks=its}}catch{}}
  const isVid=VIDEO.test(fname);
  if(isVid&&!FORDRIVE){leftOut.push({file:rel,mb:(size/MB).toFixed(1),reason:"video file: upload it to YouTube and put the link in links.txt"});return}
  if(!isLinks&&!isVid&&!FORDRIVE&&!DOC_OK.test(fname)){review.push({file:rel,reason:"file type not supported",suggestion:""});return}
  if(size>MAXMB*MB&&!isLinks){leftOut.push({file:rel,mb:(size/MB).toFixed(1),reason:"bigger than "+MAXMB+" MB: use a Google Drive link instead"});return}
- const e={full,rel,fname,dirs,size,isLinks,isVid,prog:srcProg,fy:false,year:0,sem:0,course:null,kind:"",examYear:"",inferred:[],solid:true};let lastMark=-1;
+ const e={full,rel,fname,dirs,size,isLinks,linkItems,extraLinks,isVid,prog:srcProg,fy:FYFORCED,year:0,sem:0,course:null,kind:"",examYear:"",inferred:[],solid:true};let lastMark=-1;
  dirs.forEach((s,i)=>{
   if(isFY(s)&&!e.fy){e.fy=true;lastMark=i;return}
   if(!e.prog){const p=progOf(s);if(p){e.prog=p;lastMark=i;return}}
@@ -101,6 +106,7 @@ walk(SRC,full=>{seen++;
  if(e.kind==="Timetables"||(/time ?table/i.test(fname)&&!e.course))e.kind="Timetables";
  if(!e.kind)e.kind=isLinks?"Videos":kindOfFile(fname);if(isLinks||isVid)e.kind="Videos";
  if(!e.examYear){const ey=/\b(19[89]\d|20[0-3]\d)\b/.exec(fname);if(ey)e.examYear=ey[1]}
+ if(e.kind==="Past Questions"&&/(solution|solns?|answers?|marking ?scheme)/i.test(clean(fname)))e.kind="Solutions";
  E.push(e)});
 for(const e of E){if(!e.sem&&e.kind!=="Timetables"){const t=semFromText(e);if(t){e.sem=t;e.inferred.push("semester found in a folder or file name")}}}
 // ---------- course dictionary from the files whose folders were clear (works with course NAMES, codes are a bonus)
@@ -146,6 +152,18 @@ for(const e of E){
  // d) programme missing: same-folder neighbours
  if(!e.prog&&!e.fy){const ps=new Set((sib.get(dirKey(e))||[]).map(n=>n.fy?"":n.prog).filter(Boolean));if(ps.size===1){e.prog=[...ps][0];e.inferred.push("programme taken from other files in the same folder")}}
 }
+// ---------- one name per course across ALL programmes (remembered in hub-courses.json)
+const nk=t=>String(t).toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").replace(/\b(and|the|of|to|in|for)\b/g," ").replace(/\s+/g," ").trim();
+let CAT={codes:{},names:{}};try{CAT=JSON.parse(fs.readFileSync(path.resolve(CATFILE),"utf8"))}catch{}CAT.codes=CAT.codes||{};CAT.names=CAT.names||{};
+let catNew=0,catUsed=0;
+for(const e of E){if(!e.course||e.kind==="Timetables")continue;const c=e.course;
+ if(c.code){const k=c.code;if(CAT.codes[k]){if(c.title!==CAT.codes[k]){e.course=prettyCourse(k+" "+CAT.codes[k]);catUsed++}}else if(c.title){CAT.codes[k]=c.title;catNew++}}
+ else if(c.title){const k=nk(c.title);if(CAT.names[k]){if(c.title!==CAT.names[k]){e.course=prettyCourse(CAT.names[k]);catUsed++}}else{CAT.names[k]=c.title;catNew++}}}
+function noteCat(e){const t=(e.dirs.join(" ")+" "+e.fname).toLowerCase().replace(/[_\-.]+/g," ");
+ if(/(text ?book|ebook|e book|handbook|reference book|\bbook\b)/.test(t))return"Textbooks";
+ if(/(lab\b|laboratory|practical|experiment)/.test(t))return"Labs";
+ if(/(assignment|tutorial|problem set|homework|exercise|worksheet|coursework|project|take home)/.test(t))return"Assignments";
+ return"Lecture Notes"}
 // ---------- decide the destination of each file
 const plan=[],toCheck=[];
 E.forEach(e=>{
@@ -157,13 +175,14 @@ E.forEach(e=>{
   if(!e.year&&!e.fy)e.allYear=true;
   if(!e.sem)e.allSem=true;
  }
- const fn=cleanFile(e.fname);let outRel;const cn=e.course?(NAMESONLY&&e.course.title?e.course.title:e.course.name):"";
+ const fn=e.isLinks?"links.txt":cleanFile(e.fname);let outRel;const cn=e.course?(NAMESONLY&&e.course.title?e.course.title:e.course.name):"";
  const common=e.fy||(COMMON1&&e.year===1&&e.kind!=="Timetables");
  if(e.kind==="Timetables")outRel=[e.prog||"FIRST YEAR",e.year?"Year "+e.year:"",e.sem?"Semester "+e.sem:"","Timetables",fn].filter(Boolean).join("/");
  else if(common)outRel=["FIRST YEAR",e.allSem?"All Semesters":"Semester "+e.sem,cn,e.kind,fn].join("/");
  else outRel=[e.prog,e.allYear?"All Years":"Year "+e.year,e.allSem?"All Semesters":"Semester "+e.sem,cn,e.kind,fn].join("/");
+ if(e.kind==="Notes"&&!FLATNOTES&&!e.isLinks){const pp=outRel.split("/");pp.splice(pp.length-1,0,noteCat(e));outRel=pp.join("/")}
  if(e.kind==="Past Questions"&&e.examYear&&!/\b(19|20)\d\d\b/.test(fn)){const p=outRel.split("/");p[p.length-1]=e.examYear+" "+p[p.length-1];outRel=p.join("/")}
- plan.push({...e,outRel});
+ const cparts=outRel.split("/"),ci=cparts.indexOf(cn);plan.push({...e,outRel,cn,courseRel:ci>0?cparts.slice(0,ci+1).join("/"):"",vprog:(e.fy||common)?"FIRST YEAR":e.prog,vyear:e.fy||common?1:(e.allYear?"":e.year),vsem:e.allSem?"":e.sem});
 });
 // ---------- remove duplicates, make names unique
 function fp(f,size){const fd=fs.openSync(f,"r");try{const h=crypto.createHash("sha1");h.update(String(size));const b=Buffer.alloc(Math.min(1048576,size));fs.readSync(fd,b,0,b.length,0);h.update(b);if(size>2097152){const c=Buffer.alloc(1048576);fs.readSync(fd,c,0,c.length,size-1048576);h.update(c)}return h.digest("hex")}finally{fs.closeSync(fd)}}
@@ -179,6 +198,8 @@ console.log("  will be arranged            : "+keep.length);
 console.log("  missing details filled in   : "+fixed+"  (listed in arrange-report.csv: please spot-check)");
 console.log("  file names tidied           : "+renamed);
 console.log("  duplicates skipped          : "+dupes.length+"     junk skipped: "+junked);
+console.log("  course names unified        : "+catUsed+" renamed to the saved name, "+catNew+" new course"+(catNew===1?"":"s")+" remembered");
+console.log("  YouTube links found         : "+keep.reduce((a,p)=>a+((p.linkItems||[]).length+(p.extraLinks||[]).length),0));
 console.log("  STILL NOT SURE              : "+review.length+"  (copied to UPLOAD-CHECK, see arrange-review.csv)");
 console.log("  left out (too big / videos) : "+leftOut.length+"  (arrange-left-out.csv)\n");
 console.log("Where the files go:");Object.keys(tally).sort().forEach(k=>console.log("  "+String(tally[k]).padStart(5)+"  "+k));
@@ -196,9 +217,18 @@ if(!GO){console.log("\nPREVIEW ONLY. Nothing was copied. If it looks right, run 
 // ---------- copy
 let done=0,skipped=0;
 for(const p of keep){const dest=path.join(OUT,...p.outRel.split("/"));fs.mkdirSync(path.dirname(dest),{recursive:true});
- if(p.isLinks){const add=fs.readFileSync(p.full,"utf8").trim();let cur=fs.existsSync(dest)?fs.readFileSync(dest,"utf8"):"";const lines=add.split(/\r?\n/).filter(l=>l.trim()&&!cur.includes(l.trim()));if(lines.length){fs.writeFileSync(dest,cur+(cur&&!cur.endsWith("\n")?"\n":"")+lines.join("\n")+"\n");done++}else skipped++;continue}
+ if(p.isLinks){const add=p.linkItems?p.linkItems.map((x,i)=>(x.title||"Video "+(i+1))+" | "+x.link).join("\n"):fs.readFileSync(p.full,"utf8").trim();let cur=fs.existsSync(dest)?fs.readFileSync(dest,"utf8"):"";const lines=add.split(/\r?\n/).filter(l=>l.trim()&&!cur.includes(l.trim()));if(lines.length){fs.writeFileSync(dest,cur+(cur&&!cur.endsWith("\n")?"\n":"")+lines.join("\n")+"\n");done++}else skipped++;continue}
  if(fs.existsSync(dest)&&fs.statSync(dest).size===p.size){skipped++;continue}
  fs.copyFileSync(p.full,dest);done++}
+// YouTube links found inside ordinary documents also go into the course Videos folder
+let ytTotal=0;const vrows=[];
+for(const p of keep){const its=(p.linkItems||[]).concat(p.extraLinks||[]);if(!its.length||!p.courseRel)continue;
+ if(p.extraLinks&&!p.linkItems){const lt=path.join(OUT,...p.courseRel.split("/"),"Videos","links.txt");fs.mkdirSync(path.dirname(lt),{recursive:true});const cur=fs.existsSync(lt)?fs.readFileSync(lt,"utf8"):"";const add=its.filter(x=>!cur.includes(x.link)).map((x,i)=>(x.title||"Video")+" | "+x.link);if(add.length)fs.writeFileSync(lt,cur+(cur&&!cur.endsWith("\n")?"\n":"")+add.join("\n")+"\n")}
+ its.forEach(x=>{ytTotal++;vrows.push([p.vprog,p.vyear,p.vsem,p.cn,x.title,x.link])})}
+if(vrows.length){const f="hub-videos.csv";let cur=fs.existsSync(f)?fs.readFileSync(f,"utf8").replace(/^\ufeff/,""):"programme,year,semester,course,title,link";const have=new Set(cur.split(/\r?\n/).map(l=>(l.match(/"(https?:[^"]+)"\s*$/)||[])[1]).filter(Boolean));const cnt={};
+ const add=vrows.filter(r=>!have.has(r[5])&&have.add(r[5])).map(r=>{const k=r[3];if(!r[4]){cnt[k]=(cnt[k]||0)+1;r[4]="Video "+cnt[k]}return r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")});
+ fs.writeFileSync(f,"\ufeff"+cur.replace(/\s+$/,"")+"\n"+(add.length?add.join("\n")+"\n":""));console.log("\nYouTube links saved for the website: "+add.length+" new (in hub-videos.csv). Run videos-sync.bat to put them on the site.")}
+fs.writeFileSync(path.resolve(CATFILE),JSON.stringify(CAT,null,1));
 let chk=0;for(const e of toCheck){const parts=[e.prog||(e.fy?"FIRST YEAR":"Unknown programme"),...e.dirs.map(clean).filter(Boolean).slice(-3),cleanFile(e.fname)];const dest=path.join(CHECK,...parts);if(fs.existsSync(dest))continue;fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(e.full,dest);chk++}
 console.log("\nCopied "+done+" files into  "+path.resolve(OUT)+"  ("+skipped+" were already there).");
 if(toCheck.length)console.log(toCheck.length+" files could not be placed. They are in  "+path.resolve(CHECK)+"  (NOT uploaded). Move each one into the right course folder inside UPLOAD, or leave them out.");

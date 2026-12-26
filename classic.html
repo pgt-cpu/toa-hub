@@ -709,7 +709,7 @@ $("tgob").onclick=function(){if(run){clearInterval(run);run=null;tm=Math.max(0,M
 $("trs").onclick=function(){setM(mode)};$("p25").onclick=function(){setM(1500)};$("p5").onclick=function(){setM(300)};show();
 function alLabel(){$("alb").textContent=!("Notification" in window)?"Alerts not supported":Notification.permission==="granted"?"Alerts on":Notification.permission==="denied"?"Alerts blocked":"Allow alerts"}
 $("alb").onclick=function(){if(!("Notification" in window))return;Notification.requestPermission().then(function(p){alLabel();if(p==="granted")notify("Alerts are on","You will get a message when your timer ends.")})};alLabel();
-if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 function cd(){var v=$("exd").value,o=$("cdt");if(!v){o.textContent="Pick a date to start the countdown";return}var n=Math.ceil((new Date(v+"T00:00:00")-new Date())/864e5);o.textContent=n>1?n+" days to go":n===1?"1 day to go: tomorrow":n===0?"It is today. You got this.":"That date has passed";try{localStorage.setItem("exd",v)}catch(e){}}
 try{var sv1=localStorage.getItem("exd");if(sv1)$("exd").value=sv1}catch(e){}
 $("exd").onchange=cd;cd();
