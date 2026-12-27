@@ -12,8 +12,12 @@ const clean=s=>s.toLowerCase().replace(/[_\-.,()]+/g," ").replace(/\s+/g," ").tr
 function semOf(s){const t=clean(s);const m=t.match(new RegExp("\\bsem(?:ester)? ?"+N+"\\b"))||t.match(new RegExp("\\b"+N+" sem(?:ester)?\\b"));return m&&NUM[m[1]]<3?NUM[m[1]]:0}
 function yearOf(s){let t=clean(s);const x=new RegExp("\\bsem(?:ester)? ?"+N+"\\b"),z=new RegExp("\\b"+N+" sem(?:ester)?\\b");t=t.replace(x.test(t)?x:z," ");
  const m=t.match(new RegExp("\\b(?:year|yr|level|mech) ?"+N+"\\b"))||t.match(new RegExp("\\b"+N+" (?:year|yr)\\b"))||t.match(new RegExp("\\b[a-z]{3,} "+N+"\\b"));if(m)return NUM[m[1]];const l=t.match(/\b([1-4])00\b/);return l?+l[1]:0}
+const FIX=[[/\bStrenght\b/gi,"Strength"],[/\bEngineering Material\b/gi,"Engineering Materials"],[/^Vibration\b/i,"Vibrations"]];
+const spell=s=>FIX.reduce((t,[a,b])=>t.replace(a,b),s);
+function fixNames(d){let n=0;for(const e of fs.readdirSync(d,{withFileTypes:true})){if(!e.isDirectory())continue;let p=path.join(d,e.name);const to=path.join(d,spell(e.name));
+ if(to!==p){if(fs.existsSync(to))console.log("  Both names exist, left alone: "+p);else try{fs.renameSync(p,to);console.log("  Renamed: "+e.name+"  to  "+spell(e.name));p=to;n++}catch(x){console.log("  Could not rename (close that folder first): "+p)}}n+=fixNames(p)}return n}
 function courseName(s){let t=s.replace(/_/g," ").replace(/^\s*[A-Za-z]{2,5}\s*\d{3}\s*[:\-]?\s*/,"").replace(/&/g," and ").replace(/\s+/g," ").trim().replace(/[ .\-]+$/,"");
- if(!t)t=s.trim();return t.toLowerCase().split(" ").map((w,i)=>/^(i|ii|iii|iv|vi)$/.test(w)?w.toUpperCase():(i&&/^(and|of|to|in|for|the|on|with)$/.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1))).join(" ")}
+ if(!t)t=s.trim();return spell(t.toLowerCase().split(" ").map((w,i)=>/^(i|ii|iii|iv|vi)$/.test(w)?w.toUpperCase():(i&&/^(and|of|to|in|for|the|on|with)$/.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1))).join(" "))}
 function kindOf(name,folders){for(const s of [name,...folders.slice().reverse()]){const t=" "+clean(s)+" ";
   if(/youtube|you tube|video|\.(mp4|mkv|avi|mov)\b/.test(s.toLowerCase()))return"YouTube Guides";
   if(/pass?co|past ?q|past ?question|past paper|quiz|exam|mid ?sem|end of sem|resit|\btest\b|\btrial questions?\b/.test(t))return"Past Questions";
@@ -36,7 +40,7 @@ if(!dirs.length){console.log("Drag a programme folder onto arrange-programme.bat
 for(const dir of dirs){const base=path.basename(path.resolve(dir));const key=clean(base);let prog=(PROGS.find(p=>key.startsWith(p[0]))||[])[1];
  if(!prog){console.log("\nI do not recognise the programme folder \""+base+"\". Nothing copied.");continue}
  console.log("\nProgramme: "+prog);
- if(fs.existsSync(path.join(OUT,prog))){console.log("There is already an old folder:\n  "+path.join(OUT,prog)+"\nDelete it first, then drag again. Nothing copied.");continue}
+ if(fs.existsSync(path.join(OUT,prog))){const n=fixNames(path.join(OUT,prog));console.log("This programme is already copied:\n  "+path.join(OUT,prog)+"\nNames fixed: "+n+". Nothing copied again. To sort it afresh, delete that folder and drag again.");continue}
  const files=[],bad=[];walk(path.resolve(dir),[],files,bad);
  const used=new Set(),jobs=files.map(f=>{const p=plan(prog,f);let d=p?path.join(OUT,p.dir):path.join(CHECK,prog,...f.rel);
   const ext=path.extname(f.name),stem=f.name.slice(0,f.name.length-ext.length);let to=path.join(d,f.name),n=2;

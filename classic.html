@@ -1634,4 +1634,31 @@ setTimeout(function(){wire();render()},1500);
 })();
 
 </script>
-<a href="index.html" style="position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:8px;z-index:9999;background:#6B0008;color:#FFD21F;font:700 12px Poppins,system-ui,sans-serif;padding:8px 14px;border-radius:99px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.3)">← New hub</a><script>(function(){var ok={form:1,plan:1,fun:1,tools:1,kit:1,community:1,exams:1,practice:1,res:1};function r(){var h=location.hash.replace("#","");if(ok[h]&&typeof go==="function")try{go(h)}catch(e){}}window.addEventListener("load",function(){setTimeout(r,60)});window.addEventListener("hashchange",r)})();</script></body></html>
+<a id="backhub" href="index.html#toolbox" style="position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:8px;z-index:9999;background:#6B0008;color:#FFD21F;font:700 12px Poppins,system-ui,sans-serif;padding:8px 14px;border-radius:99px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.3)">Back</a><script>(function(){var ok={form:1,plan:1,fun:1,tools:1,kit:1,community:1,exams:1,practice:1,res:1};function r(){var h=location.hash.replace("#","");if(ok[h]&&typeof go==="function")try{go(h)}catch(e){}}window.addEventListener("load",function(){setTimeout(r,60)});window.addEventListener("hashchange",r)})();</script><style id="toa-theme">
+:root,:root[data-theme],[data-theme=dark]{--bg:#C8101F!important;--sf:#FBF3DC!important;--s2:#fff!important;--tx:#1E0A0A!important;--mut:#5C3A36!important;--ln:#EBD9B4!important;--c:#6B0008!important;--cd:#4a0005!important;--sh:0 14px 34px -18px rgba(60,0,0,.45)!important;color-scheme:light!important}
+html{background:#C8101F!important}body{background:#C8101F!important;color:#FBF3DC!important;font-family:Poppins,system-ui,sans-serif!important}
+body:before,body:after{display:none!important}
+header,.top,.topbar{background:#C8101F!important;border-color:transparent!important;backdrop-filter:none!important;padding-left:84px!important}
+header button{background:rgba(255,255,255,.18)!important;color:#fff!important;border:0!important;border-radius:99px!important}
+header img{filter:none}header img[src^="toa"]{filter:brightness(0) invert(1)!important}
+.hero,.hero2,.ph{background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important}
+.hero *,.hero2 *,.ph h1,.ph h2,.ph p,.ph small{color:#fff!important}.hero h1,.hero2 h1,.ph h1,.ph h2{text-transform:uppercase;letter-spacing:-.02em;font-weight:800}
+.card,.box,.panel,details{background:#FBF3DC!important;color:#1E0A0A!important;border:0!important;border-radius:22px!important;box-shadow:var(--sh)!important}
+.card *:not(button):not(a),.box *:not(button):not(a),.panel *:not(button):not(a),details *:not(button):not(a){color:#1E0A0A}
+.chip,.tab{background:#FBF3DC!important;color:#6B0008!important;border:0!important;border-radius:99px!important;box-shadow:none!important}
+.chip.on,.tab.on{background:#FFD21F!important;color:#1E0A0A!important}
+.btn,.card a,.card button{background:#6B0008!important;color:#FFD21F!important;border:0!important;border-radius:99px!important;box-shadow:none!important}
+input,select,textarea,.search{background:#fff!important;color:#1E0A0A!important;border:2px solid #6B0008!important;border-radius:16px!important}
+main>h2,main>h3,section>h2,section>h3,.sec,.lbl{color:#fff!important}
+#backhub{top:calc(16px + env(safe-area-inset-top,0px))!important;background:#FFD21F!important;color:#1E0A0A!important}
+html body .ph.ph h2,html body .ph.ph p,html body .ph.ph .k{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}
+html body .ph .stk{display:none!important}
+html body .hdr .hb{background:transparent!important}html body .hdr img{opacity:1!important}
+html body .hdr img.toa{content:url(toa-white.png);filter:none!important}
+html body .fx,html body .fx *{color:#1E0A0A!important;-webkit-text-fill-color:#1E0A0A!important;background-color:#fff!important}
+</style>
+<script id="toa-noemoji">(function(){var re=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{FE0F}]/gu;
+function one(n){var p=n.parentElement;if(!p||p.closest('script,style,textarea,[id*=game],[class*=game],[class*=mem],[class*=tile]'))return;var t=n.nodeValue.replace(re,'');if(t!==n.nodeValue)n.nodeValue=t}
+function all(r){if(r.nodeType===3)return one(r);var w=document.createTreeWalker(r,4),a=[],n;while(n=w.nextNode())a.push(n);a.forEach(one)}
+all(document.body);new MutationObserver(function(m){m.forEach(function(x){if(x.type==='characterData')one(x.target);else x.addedNodes.forEach(all)})}).observe(document.body,{subtree:true,childList:true,characterData:true})})();</script>
+</body></html>
