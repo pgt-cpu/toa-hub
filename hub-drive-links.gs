@@ -8,7 +8,7 @@
 //  5. If the log says "STOPPED: run again", press Run again. When it says "DONE", open Drive: the file
 //     drive-links.csv is inside your folder. Download it and drag it onto drive-sync.bat.
 const ROOT_FOLDER_NAME = 'UPLOAD-DRIVE';
-const KINDS = ['Notes', 'Past Questions', 'Solutions', 'Videos'];
+const KINDS = ['Notes', 'Assignments', 'Past Questions', 'Solutions', 'Videos', 'YouTube Guides'];
 
 function makeLinks() {
   const started = Date.now();

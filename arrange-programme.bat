@@ -5,6 +5,6 @@ if "%~1"=="" (
   pause
   exit /b
 )
-node hub-programme.mjs %*
+node hub-simple.mjs %*
 echo.
 pause

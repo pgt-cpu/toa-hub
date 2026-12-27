@@ -16,7 +16,7 @@ function parseCSV(t){t=t.replace(/^\ufeff/,"");const nl=t.indexOf("\n"),head=t.s
  const rows=[];let r=[],f="",qq=false;for(let i=0;i<t.length;i++){const c=t[i];if(qq){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else qq=false}else f+=c}else if(c==='"')qq=true;else if(c===D){r.push(f);f=""}else if(c==="\n"){r.push(f.replace(/\r$/,""));rows.push(r);r=[];f=""}else f+=c}
  if(f!==""||r.length){r.push(f.replace(/\r$/,""));rows.push(r)}
  const h=rows.shift().map(x=>x.trim().toLowerCase());return rows.filter(x=>x.some(v=>v.trim()!=="")).map(x=>{const o={};h.forEach((k,i)=>o[k]=(x[i]||"").trim());return o})}
-const KIND={"past questions":{type:"Past questions",label:"All past questions"},"solutions":{type:"Past questions",label:"All solutions"},"notes":{type:"Study materials",label:"All notes and slides"},"videos":{type:"Videos",label:"Video folder"}};
+const KIND={"past questions":{type:"Past questions",label:"All past questions"},"solutions":{type:"Past questions",label:"All solutions"},"notes":{type:"Study materials",label:"All notes and slides"},"videos":{type:"Videos",label:"Video folder"},"youtube guides":{type:"Videos",label:"YouTube guides"},"assignments":{type:"Study materials",label:"All assignments",category:"Assignments"}};
 // ---------- --list : make an empty template from an UPLOAD folder
 if(A.includes("--list")){const dir=arg("--list","");if(!dir||!fs.existsSync(dir))die('give the folder, e.g.  node hub-drive-sync.mjs --list "C:\\Users\\thoma\\UPLOAD-DRIVE"');
  const BY=arg("--by","semester");if(!/^(course|semester|year|programme)$/.test(BY))die("--by must be course, semester, year or programme.");
@@ -43,7 +43,7 @@ rows.forEach((r,i)=>{const line=i+2,fy=/^first ?year$/i.test(r.programme),prog=f
  const where=(fy?"First year":prog)+(year!=="All"&&!fy?" Year "+year:"")+(sem!=="All"?" Semester "+sem:"");
  const e={type:kd?kd.type:"Study materials",programme:prog,year,semester:sem,course,
   title:course?(course+": "+(kd?kd.label:"All materials")+" (online folder)"):(where+": all materials (online folder)"),
-  link:r.link,note:"Opens an online folder with all the files.",date:today,drive:true};if(fy)e.firstYear=true;entries.push(e)});
+  link:r.link,note:"Opens an online folder with all the files.",date:today,drive:true};if(kd&&kd.category)e.category=kd.category;if(fy)e.firstYear=true;entries.push(e)});
 const tally={};entries.forEach(e=>{const k=(e.firstYear?"FIRST YEAR":e.programme)+" Year "+e.year;tally[k]=(tally[k]||0)+1});
 console.log("\nRows read: "+rows.length+"   Drive links to add: "+entries.length+"   Problems: "+bad.length);
 Object.keys(tally).sort().forEach(k=>console.log("  "+String(tally[k]).padStart(5)+"  "+k));
