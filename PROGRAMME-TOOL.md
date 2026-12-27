@@ -21,3 +21,16 @@ Drag a programme folder (for example TELECOMMUNICATION) onto arrange-programme.b
 4. Look in C:\Users\thoma\UPLOAD-DRIVE. Then upload to Google Drive (DRIVE-STEPS.md, Step B onward).
 
 Tips: drag several programme folders together if you like. If you drag a folder that holds SEVERAL programmes (like your whole CoE RESOURCES), choose 0 and it uses each folder's own name.
+
+## How it decides Notes, Past Questions and Solutions (no guessing)
+It looks at EACH FILE, not just the folder it sits in:
+1. The file name. Words like exam, quiz, test, mid-sem, final, resit, past questions, question paper, or an exam year (for example 2019) point to Past Questions. Words like solution, answers, marking scheme point to Solutions. Words like lecture, notes, slides, chapter, week, tutorial, assignment, lab, textbook point to Notes.
+2. The folder name, as a hint only. A file called "Lecture 3.pdf" sitting inside a folder called "Past Questions" still goes to Notes.
+3. The text inside the file (PDF and Word files). If the name is not clear, it reads the first page: "Time allowed", "Answer all questions", "Examination" mean a past question; "Learning outcomes", "Lecture 3" mean notes. (Scanned pages and photos have no text to read.)
+4. The other files in the same folder, but only when almost all of them agree.
+If it is STILL not sure, it does NOT guess. The file goes into a folder called To Check inside that course, and it is listed in hub-report\sorting-check.csv with the reason. Nothing in To Check is shown on the website until you move it.
+
+## What YOU do after sorting (5 minutes per programme)
+1. Open hub-report\sorting-check.csv in Excel. For each line, open the file, decide what it is, and drag it from the To Check folder into Notes, Past Questions or Solutions of the same course (inside C:\Users\thoma\UPLOAD-DRIVE). Then delete the empty To Check folder.
+2. Look at the list called "Course folders WITHOUT a course code" in the black window (or the reports). If you see a name that is not a real course (for example "Mech One"), open that folder in UPLOAD-DRIVE and move its files into the right course folder, or rename it to the real course name.
+3. Only then upload to Google Drive.

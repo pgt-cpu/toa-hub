@@ -31,3 +31,6 @@ Upload the programme folder (for example Aerospace) into your Drive folder UPLOA
 1. Double-click videos-sync.bat in your project folder.
 2. Read the preview, type YES, press Enter. It updates the site and pushes.
 Videos then appear as playable cards under their course. Running it again is safe.
+
+## Notes versus past questions
+Each file is judged by its own name, its folder hint, and the text inside it (PDF and Word). Anything unclear goes to a To Check folder inside the course instead of being guessed. The plan screen lists those files first so you can see them before you type YES.

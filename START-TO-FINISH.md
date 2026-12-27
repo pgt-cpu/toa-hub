@@ -33,6 +33,8 @@ B3. Click that folder once. Hold the mouse button, drag it, and drop it on top o
 B4. It guesses the programme. Press Enter to accept it, or type the number of the right programme and press Enter.
 B5. It checks the folder and prints numbers (files it will arrange, YouTube links found, "STILL NOT SURE"). Read them.
 B6. Type YES and press Enter. It copies the sorted files. At the end it says "All done". Press any key to close.
+B6a. The black window may show "kept in 'To Check'". Those are files it could not tell apart (for example a scanned page named scan001.pdf). It never guesses. Open C:\Users\thoma\toa-hub-new\hub-report\sorting-check.csv in Excel, open each file, and drag it from the To Check folder into Notes, Past Questions or Solutions of the same course inside C:\Users\thoma\UPLOAD-DRIVE. Then delete the empty To Check folder.
+B6b. The window may also show "Course folders WITHOUT a course code". If a name there is not a real course (for example Mech One), open that folder in UPLOAD-DRIVE and move its files into the right course folder, or rename the folder to the real course name.
 B7. Open C:\Users\thoma\UPLOAD-DRIVE. You should see a folder named after the programme, then Year 1 to Year 4, then Semester 1 and 2, then course folders, then Notes, Past Questions, Solutions, Videos.
     Files it could not place are in C:\Users\thoma\UPLOAD-DRIVE-CHECK. They are not uploaded.
 

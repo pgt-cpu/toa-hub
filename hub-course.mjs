@@ -3,7 +3,7 @@
 // It asks which programme / year / semester, then COPIES the files (your originals are never changed) into:
 //   UPLOAD-DRIVE\Programme\Year N\Semester N\COURSE NAME\{Notes | Past Questions | Solutions | Videos}
 // with tidy file names. YouTube links are saved for the website (hub-videos.csv).
-import fs from "node:fs";import path from "node:path";import os from "node:os";import crypto from "node:crypto";
+import zlib from "node:zlib";import fs from "node:fs";import path from "node:path";import os from "node:os";import crypto from "node:crypto";
 const A=process.argv.slice(2);
 const arg=(n,d)=>{const i=A.indexOf(n);return i>=0&&A[i+1]?A[i+1]:d};
 const OUT=arg("--out",path.join(os.homedir(),"UPLOAD-DRIVE"));
@@ -29,6 +29,41 @@ function kindOfFolder(s){const t=s.toLowerCase().replace(/[_\-.]+/g," ").trim();
  if(/^video|lecture video|tutorial video/.test(t))return"Videos";
  if(/(note|slide|text ?book|book|assignment|lab|handout|tutorial|material|reference|lecture|resource|study|manual|project|report|sample)/.test(t))return"Notes";return""}
 function kindOfFile(n){const t=n.toLowerCase().replace(/[_\-.]+/g," ");if(/(solution|solns?|answers?|marking scheme)/.test(t))return"Solutions";if(/(past question|past paper|exam|quiz|mid ?sem|test|questions?\b)/.test(t))return"Past Questions";return"Notes"}
+// ---------- notes / past questions / solutions: decided file by file, never guessed ----------
+const RXK={
+ sol:/\b(solutions?|solns?|answers?|answer ?keys?|marking ?schemes?|mark ?schemes?|memo|memorandum|worked)\b/,
+ pq:/\b(past ?questions?|past ?papers?|pq|pqs|exams?|examinations?|quiz|quizzes|mid ?sem(ester)?s?|mid ?terms?|end ?of ?(the )?sem(ester)?|finals?|re ?sit|supp|supplementary|trial|mock|question ?papers?|tests?|cats?|assessments?)\b/,
+ note:/\b(lectures?|lec|notes?|slides?|chapters?|chap|weeks?|topics?|units?|modules?|handouts?|textbooks?|text ?books?|books?|ebooks?|tutorials?|assignments?|labs?|laborator(y|ies)|practicals?|manuals?|references?|summar(y|ies)|syllabus|outlines?|introduction|intro|presentations?|revision|preparation|prep|guides?|study|materials?|worksheets?|coursework|projects?|reports?)\b/,
+ noteOver:/\b(notes?|slides?|lectures?|summar(y|ies)|revision|preparation|prep|guides?|study|tutorials?|assignments?|labs?)\b/};
+const kn=s=>clean(String(s)).toLowerCase().replace(/[_\-.\/()]+/g," ").replace(/\s+/g," ").trim();
+function zipEntry(buf,name){const eocd=buf.lastIndexOf(Buffer.from([0x50,0x4b,0x05,0x06]));if(eocd<0)return null;const cnt=buf.readUInt16LE(eocd+10);let p=buf.readUInt32LE(eocd+16);
+ for(let i=0;i<cnt;i++){if(buf.readUInt32LE(p)!==0x02014b50)break;const method=buf.readUInt16LE(p+10),cs=buf.readUInt32LE(p+20),nl=buf.readUInt16LE(p+28),el=buf.readUInt16LE(p+30),cl=buf.readUInt16LE(p+32),lho=buf.readUInt32LE(p+42),nm=buf.toString("utf8",p+46,p+46+nl);
+  if(nm===name){const ln=buf.readUInt16LE(lho+26),le=buf.readUInt16LE(lho+28),ds=lho+30+ln+le,d=buf.subarray(ds,ds+cs);return method===0?d:zlib.inflateRawSync(d)}p+=46+nl+el+cl}return null}
+function peekText(file){try{const ext=(file.match(/\.([^.]+)$/)||[,""])[1].toLowerCase(),sz=fs.statSync(file).size;
+ if(ext==="txt"||ext==="md")return fs.readFileSync(file,"utf8").slice(0,8000).toLowerCase();
+ if(ext==="docx"&&sz<30*1048576){const d=zipEntry(fs.readFileSync(file),"word/document.xml");return d?d.toString("utf8").replace(/<[^>]+>/g," ").replace(/&[a-z]+;/g," ").replace(/\s+/g," ").toLowerCase().slice(0,8000):""}
+ if(ext==="pdf"){const len=Math.min(sz,4*1048576),b=Buffer.alloc(len),fd=fs.openSync(file,"r");fs.readSync(fd,b,0,len,0);fs.closeSync(fd);const s=b.toString("latin1");let out="",pos=0,n=0;
+  while(n<90&&out.length<12000){const i=s.indexOf("stream",pos);if(i<0)break;let st=i+6;if(s[st]==="\r")st++;if(s[st]==="\n")st++;const j=s.indexOf("endstream",st);if(j<0)break;pos=j+9;n++;let txt="";try{txt=zlib.inflateSync(b.subarray(st,j)).toString("latin1")}catch{txt=b.toString("latin1",st,Math.min(j,st+4000))}
+   if(!/\bBT\b/.test(txt))continue;txt.replace(/\[((?:[^\]\\]|\\.)*)\]\s*TJ/g,(m,a)=>{out+=" "+(a.match(/\(((?:\\.|[^\\)])*)\)/g)||[]).map(x=>x.slice(1,-1)).join("");return""});txt.replace(/\(((?:\\.|[^\\)])*)\)\s*(?:Tj|'|")/g,(m,a)=>{out+=" "+a;return""})}
+  return out.replace(/\\\d{3}|\\./g," ").replace(/\s+/g," ").toLowerCase().slice(0,8000)}}catch{}return""}
+const TXT_PQ=[/examination/,/time allowed/,/duration\s*:/,/answer (all|any|four|five|three|two|one) /,/instructions to candidates/,/attempt (all|any)/,/question (one|1)\b/,/section a/,/total marks/,/candidates/,/\(\d+ marks?\)/];
+const TXT_NOTE=[/learning (outcomes|objectives)/,/lecture \d/,/chapter \d/,/outline of/,/references/,/in this (lecture|chapter)/];
+function classifyKind(e){const name=kn(e.fname.replace(/\.[^.]+$/,"")),ext=(e.fname.match(/\.([^.]+)$/)||[,""])[1].toLowerCase();let pq=0,sol=0,note=0;const why=[];
+ if(RXK.sol.test(name)){sol+=5;why.push("name says solution/answers")}
+ if(RXK.pq.test(name)){pq+=3;why.push("name looks like an exam, quiz or test")}
+ if(RXK.note.test(name)){note+=3;why.push("name looks like notes or slides")}
+ if(RXK.noteOver.test(name)&&RXK.pq.test(name))pq-=3;
+ if(/\b(19[89]\d|20[0-3]\d)\b/.test(name)&&!RXK.note.test(name)){pq+=2;why.push("name has an exam year")}
+ if(/^(ppt|pptx|key|odp)$/.test(ext)){note+=2;why.push("it is a slide file")}
+ const n=e.dirs.length;e.dirs.forEach((d,i)=>{const t=kn(d),w=(i===n-1)?2:1,fs_=RXK.sol.test(t),fp=RXK.pq.test(t),fno=RXK.note.test(t);if(fs_){sol+=w;why.push("folder '"+d+"'")}else if(fp&&!fno){pq+=w;why.push("folder '"+d+"'")}else if(fno&&!fp){note+=w;why.push("folder '"+d+"'")}});
+ const decide=()=>{const sc=[["Solutions",sol],["Past Questions",pq],["Notes",note]].sort((a,b)=>b[1]-a[1]);return sc[0][1]>=2&&sc[0][1]-sc[1][1]>=1?sc[0][0]:""};
+ let k=decide();
+ if(!k&&e.full){const t=peekText(e.full);if(t){const a=TXT_PQ.filter(r=>r.test(t)).length,b=TXT_NOTE.filter(r=>r.test(t)).length;if(a>=2){pq+=3;why.push("the text inside looks like an exam paper")}if(b>=2){note+=3;why.push("the text inside looks like lecture material")}if(/(solution|marking scheme|answer key)/.test(t.slice(0,600))){sol+=3}k=decide()}}
+ return k?{kind:k,why:why.join("; ")}:{kind:"To Check",why:"not clear from the name, folder or text (scores: solutions "+sol+", past questions "+pq+", notes "+note+")"}}
+function smoothKinds(list,dirOf,kindGet,kindSet,whyOf){const g=new Map();list.forEach(x=>{const k=dirOf(x);(g.get(k)||g.set(k,[]).get(k)).push(x)});let fixed=0;
+ g.forEach(arr=>{const c={};arr.forEach(x=>{const k=kindGet(x);if(k==="Notes"||k==="Past Questions"||k==="Solutions")c[k]=(c[k]||0)+1});const tot=Object.values(c).reduce((a,b)=>a+b,0);if(tot<3)return;const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(top[1]/tot<0.9)return;
+  arr.forEach(x=>{if(kindGet(x)==="To Check"){kindSet(x,top[0]);whyOf(x,"same folder as "+top[1]+" other "+top[0]+" files");fixed++}})});return fixed}
+
 const VIDEO=/\.(mp4|mkv|mov|avi|webm|m4v|wmv)$/i;
 function junk(rel){const segs=rel.split("/"),f=segs[segs.length-1],low=f.toLowerCase();
  if(segs.slice(0,-1).some(d=>/^(\.ipynb_checkpoints|__pycache__|node_modules|\.git|\.vscode|\.idea)$/i.test(d)))return true;
@@ -59,11 +94,12 @@ for(const dir of dirs){
   if(/\.(txt|url|md|csv)$/i.test(full)&&size<200000){try{const t=fs.readFileSync(full,"utf8");const m=t.match(YT);if(m){m.forEach(u=>links.push({title:"",link:u}));if(/links?|video|youtube/i.test(path.basename(full))||/\.url$/i.test(full))return}}catch{}}
   files.push({full,rel,size,name:path.basename(full)})});
  const plan=[],seen=new Map();let dupes=0;
- for(const f of files){const segs=f.rel.split("/").slice(0,-1);let kind="";for(const s of segs){const k=kindOfFolder(s);if(k){kind=k;break}}
-  if(VIDEO.test(f.name))kind="Videos";else if(!kind)kind=kindOfFile(f.name);else if(kind==="Notes"){const fk=kindOfFile(f.name);if(fk!=="Notes")kind=fk}
+ for(const f of files){const segs=f.rel.split("/").slice(0,-1);let kind="",why="";
+  if(VIDEO.test(f.name))kind="Videos";else{const r=classifyKind({fname:f.name,dirs:segs,full:f.full});kind=r.kind;why=r.why}
   let nameOut=cleanFile(f.name);const ey=(/\b(19[89]\d|20[0-3]\d)\b/.exec(segs.join(" "))||[])[1];
   if(kind==="Past Questions"&&ey&&!/\b(19|20)\d\d\b/.test(nameOut))nameOut=ey+" "+nameOut;
-  const key=hashFile(f.full,f.size)+"|"+kind;if(seen.has(key)){dupes++;continue}seen.set(key,1);plan.push({...f,kind,nameOut})}
+  const key=hashFile(f.full,f.size)+"|"+kind;if(seen.has(key)){dupes++;continue}seen.set(key,1);plan.push({...f,kind,nameOut,why,segs})}
+ smoothKinds(plan.filter(p=>p.kind!=="Videos"),p=>p.segs.join("/"),p=>p.kind,(p,k)=>{p.kind=k},(p,w)=>{p.why=w});
  // YouTube links typed by the user
  say("\nYouTube videos for this course (optional).\nPaste one per line as   Title | link   or just the link. Press Enter on an empty line when finished.");
  if(links.length)say("  Already found "+links.length+" YouTube link"+(links.length===1?"":"s")+" inside your folder.");
@@ -73,9 +109,9 @@ for(const dir of dirs){
  const dest=path.join(OUT,fyMode?"FIRST YEAR":prog,fyMode?"":"Year "+year,"Semester "+sem,safeName(cname));
  const parts=dest.split(path.sep).filter(Boolean);const cnt={};plan.forEach(p=>cnt[p.kind]=(cnt[p.kind]||0)+1);
  say("\n==== PLAN ====\n  Course   : "+cname+"\n  Class    : "+(fyMode?"First year (common)":prog+", Year "+year)+", Semester "+sem+"\n  Goes to  : "+dest);
- ["Notes","Past Questions","Solutions","Videos"].forEach(k=>say("    "+k.padEnd(15)+String(cnt[k]||0).padStart(4)+" file"+((cnt[k]||0)===1?"":"s")));
+ ["Notes","Past Questions","Solutions","Videos","To Check"].forEach(k=>say("    "+k.padEnd(15)+String(cnt[k]||0).padStart(4)+" file"+((cnt[k]||0)===1?"":"s")));
  say("    YouTube links  "+String(uniq.length).padStart(4)+"\n  Duplicates skipped: "+dupes);
- plan.slice(0,6).forEach(p=>say("    e.g. "+p.rel.slice(-48).padEnd(48)+"  ->  "+p.kind+"/"+p.nameOut));
+ plan.filter(p=>p.kind==="To Check").slice(0,5).concat(plan.filter(p=>p.kind!=="To Check").slice(0,5)).forEach(p=>say("    e.g. "+p.rel.slice(-44).padEnd(44)+"  ->  "+p.kind+"/"+p.nameOut.slice(0,30)));
  const go=(await ask("\nType YES to copy and save, or press Enter to skip this course: ")).trim().toUpperCase();
  if(go!=="YES"){say("Skipped.");continue}
  const used=new Set();let n=0;

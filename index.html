@@ -6,7 +6,7 @@
 <title>TOA Engineers Hub | KNUST</title>
 <meta name="description" content="Course notes, past questions, videos and exam practice for KNUST engineering students.">
 <meta name="theme-color" content="#C8101F">
-<link rel="icon" href="logo-knust.png"><link rel="manifest" href="manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TOA Hub"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png"><link rel="shortcut icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TOA Hub"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>:root{--red:#C8101F;--red2:#E3303F;--maroon:#6B0008;--maroon2:#8E0F1A;--cream:#FBF3DC;--cream2:#F2E5BE;--yellow:#FFD21F;--coral:#FF5A66;--ink:#1D0B0B;--mut:#7a6462;--ok:#1b8a4b;--bad:#c4152a;--r:22px;box-sizing:border-box;color-scheme:light}
@@ -159,6 +159,8 @@ textarea.in{resize:vertical;font-family:inherit;line-height:1.4}
 .tcard h3{font-size:21px;text-transform:uppercase;margin-bottom:6px}.tcard p{margin:0 0 12px;font-size:14.5px}
 .tcard .tb{display:flex;gap:8px;align-items:center}.tcard .skip{margin-left:auto;font-size:13px;color:var(--mut);font-weight:700;text-decoration:underline}
 .card .btn.o{white-space:normal}
+
+.sbtn{background:var(--yellow);color:var(--ink);font-weight:800;font-size:12.5px;padding:9px 14px;border-radius:99px}.sbtn[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -166,7 +168,7 @@ textarea.in{resize:vertical;font-family:inherit;line-height:1.4}
  <a class="logo" href="#home" aria-label="TOA Engineers Hub home"><span class="lg"><img class="k" src="logo-knust.png" alt="KNUST" height="36" onerror="this.style.display='none'"><img class="t" src="toa-white.png" alt="TOA" height="24" onerror="this.style.display='none'"></span><span><b>TOA Engineers Hub</b><small>GESA · KNUST</small></span></a>
  <span class="sp"></span>
  <nav class="tn" aria-label="Main"><button data-a="nav" data-v="home" data-nav="home">Home</button><button data-a="nav" data-v="courses" data-nav="courses">Courses</button><button data-a="nav" data-v="exam/practice" data-nav="exam">Exam prep</button><button data-a="nav" data-v="community" data-nav="community">Community</button><button data-a="nav" data-v="toolbox" data-nav="toolbox">Toolbox</button></nav>
- <button class="ib" data-a="nav" data-v="search/" aria-label="Search"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button><button class="ib" data-a="tour" aria-label="Help and guided tour">?</button>
+ <button class="sbtn" id="hdrInstall" data-a="install" hidden>Install</button><button class="ib" data-a="nav" data-v="search/" aria-label="Search"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button><button class="ib" data-a="tour" aria-label="Help and guided tour">?</button>
 </div></header>
 <main id="app" aria-live="polite"></main>
 <nav class="bn" aria-label="Main">
@@ -441,8 +443,8 @@ document.addEventListener('click',function(e){var m=e.target.closest('#sheet [da
 var deferredPrompt=null;
 function standalone(){return(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}
 function plat(){var u=navigator.userAgent||'';if(/iPhone|iPad|iPod/i.test(u))return'ios';if(/Android/i.test(u))return'android';return'desktop'}
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e});
-window.addEventListener('appinstalled',function(){deferredPrompt=null;ss('hubinst',2);var c=$('#installcard');if(c)c.remove();toast('Installed. Find TOA Hub on your home screen.')});
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;var b=$('#hdrInstall');if(b&&!standalone())b.hidden=false});
+window.addEventListener('appinstalled',function(){deferredPrompt=null;ss('hubinst',2);var c=$('#installcard');if(c)c.remove();var h=$('#hdrInstall');if(h)h.hidden=true;toast('Installed. Find TOA Hub on your home screen.')});
 function installCard(force){if(standalone())return'';if(!force&&ls('hubinst',0)===2)return'';
  return'<div class="card dark" id="installcard"><span class="tag">Install</span><h3>Put the hub on your phone</h3><p class="muted" style="margin:6px 0 12px">Opens in one tap from your home screen, like an app, and loads faster.</p><div class="row"><button class="btn y" data-a="install">Install</button><button class="btn o sm" style="color:var(--cream)" data-a="howinstall">Show me how</button>'+(force?'':'<button class="btn o sm" style="color:var(--cream)" data-a="hideinstall">Not now</button>')+'</div></div>'}
 function howInstall(){var p=plat();function block(t,steps,open){return'<details'+(open?' open':'')+'><summary>'+t+'</summary><ol>'+steps.map(function(x){return'<li>'+x+'</li>'}).join('')+'</ol></details>'}
