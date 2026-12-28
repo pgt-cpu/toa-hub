@@ -164,6 +164,8 @@ textarea.in{resize:vertical;font-family:inherit;line-height:1.4}
 
 /* phones: the header Install button squeezed the title, so the home page Install card is used instead */
 @media(max-width:559px){#hdrInstall{display:none}}
+
+.fl{height:100%;overflow:auto;padding:12px;background:#C8101F}.fl>p{color:#fff}.fr{display:flex;gap:8px;align-items:center;background:#FBF3DC;color:#1E0A0A;border-radius:16px;padding:10px 12px;margin-bottom:8px}.fr b{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.9rem}.fr button,.fr a,.fback{border:0;border-radius:99px;padding:8px 12px;font:700 .8rem Poppins,sans-serif;text-decoration:none;background:#FFD21F;color:#1E0A0A;cursor:pointer}.fr a{background:#6B0008;color:#FFD21F}.fback{position:absolute;left:12px;bottom:12px}
 </style>
 </head>
 <body>
@@ -271,12 +273,19 @@ function ftype(r){var l=r.link,k=r.d.kind;if(k==='folder')return['FOLDER','f'];i
 function itemHTML(r){var meta=[];if(r.ey)meta.push('Exam '+r.ey);if(r.note)meta.push(r.note);if(r.d.kind==='folder')meta.unshift('Opens inside the app');
  return'<button class="it'+(r.d.kind==='folder'?' folder':'')+(r.kind==='video'?' video':'')+'" data-a="open" data-v="'+r.id+'"><span class="ic '+ftype(r)[1]+'">'+ftype(r)[0]+'</span><span class="tx"><b>'+esc(r.title)+(isNew(r.date)?'<span class="badge">NEW</span>':'')+'</b>'+(meta.length?'<small>'+esc(meta.join(' · '))+'</small>':'')+'</span><span class="go">'+(r.d.kind==='folder'?'Browse':r.d.kind==='ext'?'Open':'View')+'</span></button>'}
 /* ---------- viewer ---------- */
-var vOpen=false;
+var vOpen=false,FILES_API=['https://script.google.com/macros/s/AKfycbwlFafleWs-pFa-zQD1YFkMyDCXP6gpWHTtqhr2A1uNoM_z6zo8XBagTz8O3-_UDRrW8g/exec'];/* one web app address per Google account */
+function folderId(d){var m=/(?:folders\/|[?&#]id=)([\w-]{10,})/.exec((d.open||'')+' '+(d.embed||''));return m&&m[1]}
+function fileList(vb,id,title,d){function get(i){if(i>=FILES_API.length)return Promise.reject();return fetch(FILES_API[i]+'?id='+id).then(function(r){return r.json()}).then(function(j){return j.ok?j:get(i+1)},function(){return get(i+1)})}
+ vb.innerHTML='<div class="ld"><p>Loading files…</p></div>';var box=vb.firstChild;
+ get(0).then(function(j){if(!box.isConnected)return;var h=j.folders.map(function(f){return'<div class="fr"><b>'+esc(f.n)+'</b><button data-f="'+f.id+'">Open</button></div>'}).join('')+j.files.map(function(f){return'<div class="fr"><b>'+esc(f.n)+'</b><button data-p="'+f.id+'">View</button><a href="https://drive.google.com/uc?export=download&id='+f.id+'" target="dlf">Download</a></div>'}).join('');
+  vb.innerHTML='<div class="fl">'+(h||'<p>No files here yet.</p>')+'<iframe name="dlf" hidden></iframe></div>';
+  vb.firstChild.onclick=function(e){var t=e.target;if(t.getAttribute('data-f'))fileList(vb,t.getAttribute('data-f'),title,d);var p=t.getAttribute('data-p');if(p){vb.innerHTML='<iframe title="File" src="https://drive.google.com/file/d/'+p+'/preview" sandbox="allow-scripts allow-same-origin" allowfullscreen></iframe>';var b=document.createElement('button');b.className='fback';b.textContent='Back to files';b.onclick=function(){fileList(vb,id,title,d)};vb.appendChild(b)}}
+ },function(){if(box.isConnected){var u=FILES_API;FILES_API=[];viewer(title,d);FILES_API=u}})}
 function viewer(title,d){var vb=$('#vb');vb.innerHTML='<div class="ld"><p>Loading…<br><small>If nothing appears, tap <b>Open</b> above.</small></p></div>';
  var f=document.createElement('iframe');f.setAttribute('title',title);f.setAttribute('allowfullscreen','');f.loading='eager';
  if(d.kind!=='local')f.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-presentation');
- f.src=d.embed;vb.appendChild(f);$('#vt').textContent=title;var o=$('#vo');o.href=d.open;var dl=$('#vd');if(d.dl){dl.href=d.dl;dl.style.display=''}else dl.style.display='none';
- $('#vn').textContent=d.kind==='folder'?'Tap any file to open it. To save files, use Open and download from Google Drive.':'';
+ var own=d.kind==='folder'&&FILES_API.length&&folderId(d);if(!own){f.src=d.embed;vb.appendChild(f)}$('#vt').textContent=title;var o=$('#vo');o.href=d.open;var dl=$('#vd');if(d.dl){dl.href=d.dl;dl.style.display=''}else dl.style.display='none';
+ $('#vn').textContent=d.kind==='folder'?'Tap any file to open it. To save files, use Open and download from Google Drive.':'';if(own){fileList(vb,own,title,d);o.style.display='none';$('#vn').textContent=''}else o.style.display='';
  $('#vw').classList.add('on');document.body.style.overflow='hidden';if(!vOpen){history.pushState({vw:1},'');vOpen=true}}
 function closeViewer(fromPop){if(!$('#vw').classList.contains('on'))return;$('#vw').classList.remove('on');$('#vb').innerHTML='';document.body.style.overflow='';if(vOpen){vOpen=false;if(!fromPop)history.back()}}
 window.addEventListener('popstate',function(){if(vOpen){vOpen=false;closeViewer(true)}});
@@ -315,7 +324,7 @@ views.courses=function(){var h='<div class="ph"><h1>Courses</h1><p>Pick your cla
  if(!gs.length){h+='<div class="empty"><b>Nothing here yet</b>No resources are listed for '+esc(classLabel())+(ql?' matching “'+esc(q)+'”':'')+'. Try another year or semester, or request what you need.</div>'+requestCard('');return h}
  var bySem={};gs.forEach(function(g){(bySem[g.sem||0]=bySem[g.sem||0]||[]).push(g)});
  [1,2,0].forEach(function(s){if(!bySem[s])return;if(!sel.s&&(bySem[1]&&bySem[2]||s!==0||Object.keys(bySem).length>1))h+='<div class="semh">'+(s?'Semester '+s:'All semesters')+'</div>';
-  bySem[s].forEach(function(g){var c=g.c;h+='<button class="course" data-a="course" data-v="'+esc(g.key)+'">'+(g.code?'<span class="code">'+esc(g.code)+'</span>':'')+'<b>'+esc(g.name.replace(g.code,'').trim()||g.name)+'</b><div class="counts">'+[c.note?pl(c.note,'note'):'',c.asg?pl(c.asg,'assignment'):'',c.pq?pl(c.pq,'past question'):'',c.sol?pl(c.sol,'solution'):'',c.video?pl(c.video,'video'):''].filter(Boolean).map(function(t){return'<span>'+t+'</span>'}).join('')+'</div></button>'})});
+  bySem[s].forEach(function(g){var c=g.c;h+='<button class="course" data-a="course" data-v="'+esc(g.key)+'">'+(g.code?'<span class="code">'+esc(g.code)+'</span>':'')+'<b>'+esc(g.name.replace(g.code,'').trim()||g.name)+'</b><div class="counts">'+[c.note?'Notes':'',c.asg?'Assignments':'',c.pq?'Past questions':'',c.sol?'Solutions':'',c.video?'Videos':''].filter(Boolean).map(function(t){return'<span>'+t+'</span>'}).join('')+'</div></button>'})});
  h+=requestCard('');return h};
 views.courses$=function(){document.querySelectorAll('#app select[data-c]').forEach(function(s){s.onchange=onSel});var q=$('#cq');if(q)q.oninput=function(){ss('hubcq',q.value);clearTimeout(q._t);q._t=setTimeout(function(){var p=q.selectionStart;render();var n=$('#cq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}},250)}};
 views.course=function(r){var key=r.a,items=forClass().filter(function(x){return(x.ckey||'~other')===key});if(!items.length){return'<div class="crumb"><button data-a="courses">Back to courses</button></div><div class="empty"><b>Course not found</b>It may have been moved. Go back to the course list.</div>'}
@@ -324,7 +333,7 @@ views.course=function(r){var key=r.a,items=forClass().filter(function(x){return(
  var list=items.filter(function(x){return ctab==='all'||x.kind===ctab});var order={pq:0,sol:1,note:2,asg:3,video:4};
  list.sort(function(a,b){return(a.d.kind==='folder'?0:1)-(b.d.kind==='folder'?0:1)||order[a.kind]-order[b.kind]||(b.ey||'').localeCompare(a.ey||'')||a.title.localeCompare(b.title,undefined,{numeric:true})});
  var h='<div class="crumb"><button data-a="courses">Back to '+esc(classLabel()||'courses')+'</button></div><div class="ph"><h1>'+esc(g.name)+'</h1><p>'+items.length+' resource'+(items.length>1?'s':'')+'</p></div>';
- h+='<div class="chips rc">'+tabs.map(function(t){return'<button class="chip'+(ctab===t[0]?' on':'')+'" data-a="ctab" data-v="'+t[0]+'">'+t[1]+' · '+t[2]+'</button>'}).join('')+'</div>';
+ h+='<div class="chips rc">'+tabs.map(function(t){return'<button class="chip'+(ctab===t[0]?' on':'')+'" data-a="ctab" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
  h+=list.map(itemHTML).join('');if(g.c.pq)h+='<div class="card coral" style="margin-top:18px"><b>Ready to practise?</b><p style="margin:6px 0 12px;font-size:15px">Timed mocks and practice questions are in Exam prep.</p><button class="btn w sm" data-a="nav" data-v="exam/practice">Go to Exam prep</button></div>';h+=requestCard(g.name);return h};
 views.search=function(r){var q=r.a,toks=q.toLowerCase().split(/\s+/).filter(Boolean),res=[];
  if(toks.length)res=D.res.filter(function(x){var s=(x.title+' '+x.course+' '+x.code+' '+x.note).toLowerCase();return toks.every(function(t){return s.indexOf(t)>-1})}).slice(0,80);
@@ -387,7 +396,7 @@ views.exam=function(r){var a=r.a||'practice';
  if(a==='papers'){var h=tabsHTML(a)+'<div class="card"><span class="tag">Your class</span>'+selectHTML()+'</div>';if(!sel.p&&!sel.fy)return h+'<div class="empty"><b>Choose your programme</b>Then your past questions will be listed by course.</div>';
   var gs=groups(forClass().filter(function(x){return x.kind==='pq'||x.kind==='sol'})).filter(function(g){return g.key!=='~other'||g.items.length});
   if(!gs.length)return h+'<div class="empty"><b>No past questions yet</b>for '+esc(classLabel())+'.</div>';
-  return h+gs.map(function(g){return'<button class="course" data-a="course" data-v="'+esc(g.key)+'" data-t="pq">'+(g.code?'<span class="code">'+esc(g.code)+'</span>':'')+'<b>'+esc(g.name.replace(g.code,'').trim()||g.name)+'</b><div class="counts"><span>'+pl(g.c.pq,'past question')+'</span>'+(g.c.sol?'<span>'+pl(g.c.sol,'solution')+'</span>':'')+'</div></button>'}).join('')}
+  return h+gs.map(function(g){return'<button class="course" data-a="course" data-v="'+esc(g.key)+'" data-t="pq">'+(g.code?'<span class="code">'+esc(g.code)+'</span>':'')+'<b>'+esc(g.name.replace(g.code,'').trim()||g.name)+'</b><div class="counts"><span>'+pl(g.c.pq,'past question')+'</span>'+(g.c.sol?'Solutions':'')+'</div></button>'}).join('')}
  if(a==='timetable'){var h2=tabsHTML(a)+'<div class="card"><span class="tag">Your class</span>'+selectHTML()+'</div>';if(!D.tt)return h2+'<div class="empty"><b>No official timetable yet</b>It will appear here when the exams office publishes it.</div>';
   var es=(D.tt.entries||[]).filter(function(e){if(e.programme&&e.programme!=='All'&&sel.p&&e.programme!==sel.p)return false;if(+e.year&&sel.y&&+e.year!==sel.y)return false;if(+e.semester&&sel.s&&+e.semester!==sel.s)return false;return true}).sort(function(a,b){return(a.date+(a.start||'')).localeCompare(b.date+(b.start||''))});
   h2+='<p style="color:#fff;font-size:13px;margin:8px 2px">'+esc(D.tt.title||'Official examination timetable')+(D.tt.updated?' · updated '+esc(fmtDate(D.tt.updated)):'')+'</p>';
