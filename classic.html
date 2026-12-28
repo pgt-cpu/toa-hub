@@ -2,11 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TOA Engineers Hub | KNUST</title>
-<meta name="description" content="Free timetables, past questions and study materials for KNUST engineering students. A student-run initiative, not an official GESA channel.">
+<meta name="description" content="Timetables, past questions and study materials for KNUST engineering students. A student-run initiative, not an official GESA channel.">
 <meta name="theme-color" content="#0A0A0C">
 <link rel="icon" href="badge.png"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Eng Hub">
 <meta property="og:title" content="TOA Engineers Hub: Connecting Every Engineer">
-<meta property="og:description" content="Free timetables, past questions and study materials for KNUST engineering students.">
+<meta property="og:description" content="Timetables, past questions and study materials for KNUST engineering students.">
 <meta property="og:image" content="badge.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -521,7 +521,7 @@ input,select,textarea,.search{background:var(--s2)!important;border:1px solid va
  <div class="hl">
   <span class="eb" id="gh">Welcome</span>
   <h1>Who has the<br><span class="hl2"><span id="rw" class="rwi">slides</span>?</span></h1>
-  <p class="lead">Everyone. Right here. Past questions, lecture slides, timetables and videos for every KNUST engineering programme. Free, and sorted by course.</p>
+  <p class="lead">Everyone. Right here. Past questions, lecture slides, timetables and videos for every KNUST engineering programme. Sorted by course.</p>
   <div class="hsr big"><input id="hsq" type="search" placeholder="Search a course or file" autocomplete="off" enterkeyhint="search"><button id="hsb" type="button" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></div>
   <div class="cta-row"><button class="cta1" type="button" data-go="res">Find my courses <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="cta2" type="button" data-fy="1">First-year past questions</button></div>
   <div class="mnl"><button id="inst" type="button" style="display:none">Install the app</button><button id="tourb" type="button">Take the quick tour</button></div>
@@ -551,7 +551,7 @@ input,select,textarea,.search{background:var(--s2)!important;border:1px solid va
 <section class="wrap built rvl"><div class="bw"><div class="bpic"><img src="founder.webp" data-fb="founder.jpg,founder.jpeg,founder.png,founder.JPG,founder.JPEG,founder.PNG,founder.WEBP" width="760" height="863" alt="Thomas Osei Adjei" loading="lazy"><img class="bbadge" src="badge.png" width="104" height="104" alt=""></div>
  <div class="btx"><span class="tl2">Built by a student</span><h2>Made by an engineering student, for every engineering student.</h2><p>I built the Engineers Hub because I was tired of asking who had the slides. If it helps you, share it. If you have notes or past questions the class needs, send them in.</p><div class="cta-row"><button class="cta1" type="button" id="ctasend">Send a resource <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="cta2" type="button" id="ctashare">Share with friends</button></div><img class="toa bsig" src="toa.png" width="226" height="111" alt="Thomas Osei Adjei"></div></div></section>
 </div>
-<div class="pg" id="p-res"><div class="ph"><div><div class="k">CLASS RESOURCES</div><h2>Find your class</h2><p>Timetables, past questions and study materials. Free for every student.</p></div><div class="stk"><svg viewBox="0 0 48 48" width="100%" height="100%"><use href="#i-book"/></svg></div></div><div class="dark">
+<div class="pg" id="p-res"><div class="ph"><div><div class="k">CLASS RESOURCES</div><h2>Find your class</h2><p>Timetables, past questions and study materials.</p></div><div class="stk"><svg viewBox="0 0 48 48" width="100%" height="100%"><use href="#i-book"/></svg></div></div><div class="dark">
  <div class="tc rsel"><div class="rsum" id="rsum"><div><small>YOUR CLASS</small><b id="rsb"></b></div><button class="rch" id="rch" type="button">Change</button></div>
  <div id="rform"><p class="rhint" id="rhint">Pick your programme and year to see your timetables, past questions, slides and videos.</p>
  <div class="lbl">Programme</div><select class="psel" id="psel"></select>
@@ -751,7 +751,7 @@ $("bc").onclick=function(){var a=$("ba").value.trim();if(!a)return;if(/^[01]+$/.
 
 var CONTACT=(window.HUB||{}).whatsapp||"";
 function wa(t){window.open("https://wa.me/"+CONTACT+"?text="+encodeURIComponent(t),"_blank")}
-$("shw").onclick=function(){var t="Free timetables, past questions and study materials for KNUST engineering students: "+((window.HUB||{}).siteUrl||location.href);if(navigator.share){navigator.share({text:t}).catch(function(){})}else wa(t)};
+$("shw").onclick=function(){var t="Timetables, past questions and study materials for KNUST engineering students: "+((window.HUB||{}).siteUrl||location.href);if(navigator.share){navigator.share({text:t}).catch(function(){})}else wa(t)};
 var sm="request";
 function sheetSet(m){sm=m;$("sq").className=m==="request"?"btn":"btn g";$("ss").className=m==="send"?"btn":"btn g"}
 function rq(){$("sctx").textContent="Programme: "+(s.p||"not chosen")+", Year: "+(s.y||"not chosen");sheetSet("request");$("sheet").hidden=false}
@@ -1661,4 +1661,32 @@ html body .fx,html body .fx *{color:#1E0A0A!important;-webkit-text-fill-color:#1
 function one(n){var p=n.parentElement;if(!p||p.closest('script,style,textarea,[id*=game],[class*=game],[class*=mem],[class*=tile]'))return;var t=n.nodeValue.replace(re,'');if(t!==n.nodeValue)n.nodeValue=t}
 function all(r){if(r.nodeType===3)return one(r);var w=document.createTreeWalker(r,4),a=[],n;while(n=w.nextNode())a.push(n);a.forEach(one)}
 all(document.body);new MutationObserver(function(m){m.forEach(function(x){if(x.type==='characterData')one(x.target);else x.addedNodes.forEach(all)})}).observe(document.body,{subtree:true,childList:true,characterData:true})})();</script>
+<style id="toa-only-tools">
+#hdr,#hn,footer.ft,#tour,#p-home,#p-res,#p-community,#p-exams,#p-practice{display:none!important}
+html body{padding-top:calc(64px + env(safe-area-inset-top,0px))!important;padding-bottom:24px!important}
+#topstrip{position:fixed;top:0;left:0;right:0;height:calc(60px + env(safe-area-inset-top,0px));background:#C8101F;z-index:9998}
+#backhub{top:calc(12px + env(safe-area-inset-top,0px))!important}
+html body .seg,html body .toggle,html body .views{background:#FBF3DC!important}html body .seg button:not(.on),html body .views button:not(.on){background:transparent!important;color:#6B0008!important}
+html body .chips button,html body .chip:not(.on){background:#FBF3DC!important;color:#6B0008!important;border:0!important}html body .chips button.on{background:#FFD21F!important;color:#1E0A0A!important}
+html body .card h3:before,html body .card h4:before,html body .card b.h:before{background:#C8101F!important}
+html body .pg .k{color:#FFD21F!important;-webkit-text-fill-color:#FFD21F!important}
+html body .toast,html body #toast,#snd{display:none!important}
+</style><div id="topstrip"></div>
+<script id="toa-guard">(function(){var away={"p-home":"#toolbox","p-res":"#courses","p-community":"#community","p-exams":"#exam/timetable","p-practice":"#exam/practice"};
+var tap=0,last=location.hash.slice(1);["click","popstate"].forEach(function(t){window.addEventListener(t,function(){tap=Date.now()},true)});
+function check(){var p=document.querySelector(".pg.on");if(!p)return;if(!away[p.id]){last=p.id.slice(2);return}
+if(p.id==="p-home"&&Date.now()-tap>1500&&last&&typeof go==="function"){go(last);return}location.replace("index.html"+away[p.id])}
+var h=location.hash.slice(1);if(!h||h==="home"){location.replace("index.html#toolbox");return}
+window.addEventListener("load",function(){setTimeout(function(){check();new MutationObserver(check).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]})},400)})})();</script>
+<style id="toa-colours">html body .pg *:before{background-color:#C8101F!important}html body .pg canvas{background:#1E0A0A!important}</style>
+<script id="toa-recolour">(function(){
+var keep=["200,16,31","251,243,220","107,0,8","255,210,31","255,208,0","255,255,255","30,10,10","92,58,54","255,90,102"];
+function rgb(c){var m=c.match(/[\d.]+/g);return m&&(m.length<4||+m[3]>0.2)?m.slice(0,3).map(Number):null}
+function old(a){if(!a||keep.indexOf(a.join(","))>-1)return false;var x=Math.max.apply(0,a),n=Math.min.apply(0,a);return x-n>60||x<45}
+function paint(){document.querySelectorAll(".pg.on, .pg.on *").forEach(function(e){if(e.closest("svg,canvas,input,select,#p-g-react,#p-g-memory,#p-g-snake")||!e.textContent.trim())return;var c=getComputedStyle(e),b=rgb(c.backgroundColor),t=rgb(c.color);
+if(b&&old(b)){e.style.setProperty("background","#6B0008","important");e.style.setProperty("color","#FBF3DC","important")}
+else if(old(t))e.style.setProperty("color","#6B0008","important");
+else if(t&&t.join(",")==="255,208,0"&&e.closest(".card,.box,.panel,.fm"))e.style.setProperty("color","#6B0008","important")})}
+var q;function soon(){clearTimeout(q);q=setTimeout(paint,60)}
+window.addEventListener("load",soon);new MutationObserver(soon).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});soon()})();</script>
 </body></html>
