@@ -177,6 +177,7 @@ textarea.in{resize:vertical;font-family:inherit;line-height:1.4}
 .toolframe{display:block;width:100%;height:calc(100vh - 220px);height:calc(100dvh - 220px);min-height:360px;border:0;margin-top:8px;background:var(--red)}
 .tk{margin-bottom:12px}.trow{display:flex;gap:8px;margin:6px 0}.tk input,.tk select{flex:1;min-width:0;width:100%;box-sizing:border-box;border:2px solid var(--maroon);border-radius:14px;padding:10px;background:#fff;color:var(--ink);font:600 .9rem Poppins,sans-serif}.cr3 input:first-child{flex:1.6}.tk .btn{margin:4px 2px}.out{font-weight:800}.clock{font:800 3rem Poppins,sans-serif;text-align:center}
 .grow{flex:1;align-self:center}.grow input{flex:none;width:auto}.flip,.opt{display:block;width:100%;margin:6px 0;border:2px solid var(--maroon);border-radius:16px;padding:12px;font:700 .95rem Poppins,sans-serif;background:#fff;color:var(--ink)}.flip{min-height:110px;background:var(--maroon);color:var(--cream)}.opt.on{background:var(--yellow)}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.gl1{display:block;text-decoration:none}#cv{display:block;width:100%;max-width:300px;margin:auto;border-radius:12px;touch-action:none}.pad{text-align:center}
+.sl{display:flex;gap:8px;flex-basis:100%}.fr .sl button,.fr .sl a{background:#fff;color:var(--maroon);border:2px solid var(--maroon)}.fl .fh2{color:#fff;font-weight:800}
 </style>
 </head>
 <body>
@@ -243,6 +244,7 @@ function loadRes(){return Promise.all([getTxt('resources.json'),getTxt('resource
   try{var ja=a[1]?JSON.parse(a[1]):null;if(ja&&ja.resources){var seen={};all.forEach(function(r){seen[String(r.link||'').toLowerCase()]=1});ja.resources.forEach(function(r){if(!r.unsorted&&!seen[String(r.link||'').toLowerCase()])all.push(r)})}}catch(e){}
   var today=new Date().toISOString().slice(0,10);
   D.res=all.map(norm).filter(Boolean);D.res.forEach(function(r,i){r.id=i});
+  D.res.forEach(function(q){if(q.kind!=='pq'||!q.d)return;var x=D.res.filter(function(z){return z.kind==='sol'&&z.prog===q.prog&&z.y===q.y&&z.s===q.s&&z.ckey===q.ckey&&z.d&&z.d.kind==='folder'})[0];if(x)q.d.solDir=folderId(x.d)});
   D.notices=(j.notices||[]).filter(function(n){return!n.expires||n.expires>=today}).sort(function(a,b){return(b.pin?1:0)-(a.pin?1:0)})
  }).catch(function(e){D.err=String(e.message||e)}).then(function(){D.ready=true})}
 function loadTT(){return getTxt('timetable.json').then(function(t){var j=JSON.parse(t);if(j&&j.published&&Array.isArray(j.entries))D.tt=j}).catch(function(){D.tt=null})}
@@ -289,7 +291,15 @@ var vOpen=false,FILES_API=['https://script.google.com/macros/s/AKfycbwlFafleWs-p
 function folderId(d){var m=/(?:folders\/|[?&#]id=)([\w-]{10,})/.exec((d.open||'')+' '+(d.embed||''));return m&&m[1]}
 function fileList(vb,id,title,d){function get(i){if(i>=FILES_API.length)return Promise.reject();return fetch(FILES_API[i]+'?id='+id).then(function(r){return r.json()}).then(function(j){return j.ok?j:get(i+1)},function(){return get(i+1)})}
  vb.innerHTML='<div class="ld"><p>Loading files…</p></div>';var box=vb.firstChild;
- get(0).then(function(j){if(!box.isConnected)return;var h=j.folders.map(function(f){return'<div class="fr"><b>'+esc(f.n)+'</b><button data-f="'+f.id+'">Open</button></div>'}).join('')+j.files.map(function(f){return'<div class="fr"><b>'+esc(f.n)+'</b><button data-p="'+f.id+'">View</button><a href="https://drive.google.com/uc?export=download&id='+f.id+'" target="dlf">Download</a></div>'}).join('');
+ var root=id,start=id;function one(fid){function g(i){if(i>=FILES_API.length)return Promise.reject();return fetch(FILES_API[i]+'?id='+fid).then(function(r){return r.json()}).then(function(j){return j.ok?j:g(i+1)},function(){return g(i+1)})}return g(0)}
+ function key(n){return n.toLowerCase().replace(/\.[a-z0-9]+$/,'').replace(/toa.*$/,'').replace(/marking scheme|worked|solutions?|solved|answers?|\bsoln?s?\b|\band\b|\bto\b/g,' ').replace(/[^a-z0-9]+/g,'')}
+ function dl(i){return'https://drive.google.com/uc?export=download&id='+i}
+ var pair=d.solDir&&id===folderId(d)?one(d.solDir).catch(function(){return{files:[]}}):Promise.resolve(null);
+ Promise.all([get(0),pair]).then(function(res){var j=res[0],sols=res[1]?res[1].files.slice():[];if(!box.isConnected)return;
+  function solRow(x,label){return'<span class="sl"><button data-p="'+x.id+'">'+label+'</button><a href="'+dl(x.id)+'" target="dlf">Download solution</a></span>'}
+  var h=j.folders.map(function(f){return'<div class="fr"><b>'+esc(f.n)+'</b><button data-f="'+f.id+'">Open</button></div>'}).join('')+j.files.map(function(f){var k=key(f.n),m=null;for(var i=0;i<sols.length;i++)if(k&&key(sols[i].n)===k){m=sols.splice(i,1)[0];break}
+   return'<div class="fr"><b>'+esc(f.n)+'</b><button data-p="'+f.id+'">'+(res[1]?'Question':'View')+'</button><a href="'+dl(f.id)+'" target="dlf">Download</a>'+(m?solRow(m,'Solution'):'')+'</div>'}).join('');
+  if(sols.length)h+='<p class="fh2">Other solutions</p>'+sols.map(function(x){return'<div class="fr"><b>'+esc(x.n)+'</b>'+solRow(x,'View solution')+'</div>'}).join('');
   vb.innerHTML='<div class="fl">'+(h||'<p>No files here yet.</p>')+'<iframe name="dlf" hidden></iframe></div>';
   vb.firstChild.onclick=function(e){var t=e.target;if(t.getAttribute('data-f'))fileList(vb,t.getAttribute('data-f'),title,d);var p=t.getAttribute('data-p');if(p){vb.innerHTML='<iframe title="File" src="https://drive.google.com/file/d/'+p+'/preview" sandbox="allow-scripts allow-same-origin" allowfullscreen></iframe>';var b=document.createElement('button');b.className='fback';b.textContent='Back to files';b.onclick=function(){fileList(vb,id,title,d)};vb.appendChild(b)}}
  },function(){if(box.isConnected){var u=FILES_API;FILES_API=[];viewer(title,d);FILES_API=u}})}
